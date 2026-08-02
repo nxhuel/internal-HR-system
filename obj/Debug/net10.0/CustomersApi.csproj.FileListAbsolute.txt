@@ -156,3 +156,7 @@ C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\obj\Debug
 C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\obj\Debug\net10.0\CustomersApi.pdb
 C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\obj\Debug\net10.0\CustomersApi.genruntimeconfig.cache
 C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\obj\Debug\net10.0\ref\CustomersApi.dll
+C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\obj\Debug\net10.0\CustomersApi.sourcelink.json
+C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\nahue\OneDrive\Documentos\Proyectos\CustomersApi\CustomersApi\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
