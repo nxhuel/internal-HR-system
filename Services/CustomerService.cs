@@ -1,5 +1,9 @@
-﻿using CustomersApi.Data;
+﻿using Azure.Core;
+using CustomersApi.Data;
+using CustomersApi.DTOs;
 using CustomersApi.Entities;
+using CustomersApi.Exceptions;
+using CustomersApi.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace CustomersApi.Services
@@ -13,50 +17,70 @@ namespace CustomersApi.Services
             _context = context;
         }
 
-        public async Task<Customer> CreateAsync(Customer customer)
+        // bussiness logic
+        private static bool IsValidInstitutionalEmail(string email)
         {
+            return email.EndsWith("@bue.edu.ar", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // crud
+        public async Task<CustomerResponse> Createcustomer(CustomerRequest customerReq)
+        {
+            // bussiness logic
+            if (!IsValidInstitutionalEmail(customerReq.Email))
+            {
+                throw new BadRequestException(
+                    "Only email addresses from the @bue.edu.ar domain are allowed.");
+            }
+
+            // save customer
+            Customer customer = CustomerMapper.ToEntity(customerReq);
+
             _context.Customers.Add(customer);
-
             await _context.SaveChangesAsync();
 
-            return customer;
+            return CustomerMapper.ToResponse(customer);
         }
 
-        public async Task<List<Customer>> GetAllAsync()
+        public async Task<List<CustomerResponse>> GetAllCustomers()
         {
-            return await _context.Customers.ToListAsync();
+            List<Customer> customers = await _context.Customers.ToListAsync();
+            
+            return CustomerMapper.ToListResponse(customers);
         }
 
-        public async Task<Customer> GetByIdAsync(long id)
+        public async Task<CustomerResponse> GetCustomerById(long id)
         {
-            return await _context.Customers.FindAsync(id);
+            Customer? customer = await _context.Customers.FindAsync(id);
+
+            if (customer is null) throw new NotFoundException($"Customer with id {id} was not found.");
+
+            return CustomerMapper.ToResponse(customer);
         }
 
-        public async Task<Customer> UpdateAsync(long id, Customer customer)
+        public async Task<CustomerResponse> UpdateCustomerById(long id, CustomerRequest customerReq)
         {
-            Customer existingCustomer = await _context.Customers.FindAsync(id);
+            Customer? existingCustomer = await _context.Customers.FindAsync(id);
 
-            if (existingCustomer is null) return null;
+            if (existingCustomer is null) throw new NotFoundException($"Customer with id {id} was not found.");
 
-            existingCustomer.FirstName = customer.FirstName;
-            existingCustomer.LastName = customer.LastName;
-            existingCustomer.Email = customer.Email;
-            existingCustomer.Phone = customer.Phone;
+            CustomerMapper.UpdateEntity(existingCustomer, customerReq);
 
             await _context.SaveChangesAsync();
-            return existingCustomer;
+            return CustomerMapper.ToResponse(existingCustomer);
         }
 
-        public async Task<bool> DeleteAsync(long id)
+        public async Task<bool> DeleteCustomerById(long id)
         {
-            Customer customer = await _context.Customers.FindAsync(id);
+            Customer? customer = await _context.Customers.FindAsync(id);
 
-            if (customer is null) return false;
+            if (customer is null) throw new NotFoundException($"Customer with id {id} was not found.");
 
             _context.Customers.Remove(customer); 
             await _context.SaveChangesAsync();
 
             return true;
         }
+
     }
 }

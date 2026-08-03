@@ -1,4 +1,5 @@
 using CustomersApi.Data;
+using CustomersApi.Exceptions;
 using CustomersApi.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,6 +36,9 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+// Exceptions/GlobalExceptionMiddleware.cs register
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.MapControllers();
 

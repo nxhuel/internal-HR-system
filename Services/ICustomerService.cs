@@ -1,18 +1,19 @@
-﻿using CustomersApi.Entities;
+﻿using CustomersApi.DTOs;
+using CustomersApi.Entities;
 
 namespace CustomersApi.Services
 {
     public interface ICustomerService
     {
-        Task<Customer> CreateAsync(Customer customer);
+        Task<CustomerResponse> Createcustomer(CustomerRequest customerReq);
 
-        Task<List<Customer>> GetAllAsync();
+        Task<List<CustomerResponse>> GetAllCustomers();
 
-        Task<Customer> GetByIdAsync(long id);
+        Task<CustomerResponse> GetCustomerById(long id);
 
-        Task<Customer> UpdateAsync(long id, Customer customer);
+        Task<CustomerResponse> UpdateCustomerById(long id, CustomerRequest customerReq);
 
-        Task<bool> DeleteAsync(long id); 
+        Task<bool> DeleteCustomerById(long id); 
 
     }
 }

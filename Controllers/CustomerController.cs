@@ -1,4 +1,6 @@
-﻿using CustomersApi.Entities;
+﻿using CustomersApi.DTOs;
+using CustomersApi.Entities;
+using CustomersApi.Mappers;
 using CustomersApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,9 +18,9 @@ namespace CustomersApi.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<Customer>> SaveCustomer(Customer customer)
+        public async Task<ActionResult<CustomerResponse>> SaveCustomer([FromBody] CustomerRequest customerRequest)
         {
-            Customer createdCustomer = await _customerService.CreateAsync(customer);
+            CustomerResponse createdCustomer = await _customerService.Createcustomer(customerRequest);
 
             return CreatedAtAction(
                 nameof(FindCustomerById),
@@ -28,29 +30,25 @@ namespace CustomersApi.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<Customer>>> FindAllCustomers()
+        public async Task<ActionResult<List<CustomerResponse>>> FindAllCustomers()
         {
-            List<Customer> customers = await _customerService.GetAllAsync();
+            List<CustomerResponse> customers = await _customerService.GetAllCustomers();
 
             return Ok(customers);
         }
 
         [HttpGet("{id:long}")]
-        public async Task<ActionResult<Customer>> FindCustomerById(long id)
+        public async Task<ActionResult<CustomerResponse>> FindCustomerById(long id)
         {
-            Customer customerFound = await _customerService.GetByIdAsync(id);
-
-            if (customerFound is null) return NotFound();
+            CustomerResponse customerFound = await _customerService.GetCustomerById(id);
 
             return Ok(customerFound);
         }
 
         [HttpPut("{id:int}")]
-        public async Task<ActionResult<Customer>> UpdateCustomerById(int id, Customer customer)
+        public async Task<ActionResult<Customer>> UpdateCustomerById(int id, CustomerRequest customerReq)
         {
-            var updatedCustomer = await _customerService.UpdateAsync(id, customer);
-
-            if (updatedCustomer is null) return NotFound();
+            CustomerResponse updatedCustomer = await _customerService.UpdateCustomerById(id, customerReq);
 
             return Ok(updatedCustomer);
         }
@@ -58,9 +56,7 @@ namespace CustomersApi.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteCustomerById(int id)
         {
-            var deleted = await _customerService.DeleteAsync(id);
-
-            if (!deleted) return NotFound();
+            bool deleted = await _customerService.DeleteCustomerById(id);
 
             return NoContent();
         }
