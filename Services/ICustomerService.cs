@@ -1,11 +1,10 @@
 ﻿using CustomersApi.DTOs;
-using CustomersApi.Entities;
 
 namespace CustomersApi.Services
 {
     public interface ICustomerService
     {
-        Task<CustomerResponse> Createcustomer(CustomerRequest customerReq);
+        Task<CustomerResponse> CreateCustomer(CustomerRequest customerReq);
 
         Task<List<CustomerResponse>> GetAllCustomers();
 

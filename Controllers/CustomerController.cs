@@ -1,6 +1,5 @@
 ﻿using CustomersApi.DTOs;
 using CustomersApi.Entities;
-using CustomersApi.Mappers;
 using CustomersApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +7,7 @@ namespace CustomersApi.Controllers
 {
     [ApiController]
     [Route("api/v1/customer")]
-    public class CustomerController : Controller
+    public class CustomerController : ControllerBase
     {
         private readonly ICustomerService _customerService;
 
@@ -20,7 +19,7 @@ namespace CustomersApi.Controllers
         [HttpPost]
         public async Task<ActionResult<CustomerResponse>> SaveCustomer([FromBody] CustomerRequest customerRequest)
         {
-            CustomerResponse createdCustomer = await _customerService.Createcustomer(customerRequest);
+            CustomerResponse createdCustomer = await _customerService.CreateCustomer(customerRequest);
 
             return CreatedAtAction(
                 nameof(FindCustomerById),
@@ -45,16 +44,16 @@ namespace CustomersApi.Controllers
             return Ok(customerFound);
         }
 
-        [HttpPut("{id:int}")]
-        public async Task<ActionResult<Customer>> UpdateCustomerById(int id, CustomerRequest customerReq)
+        [HttpPut("{id:long}")]
+        public async Task<ActionResult<Customer>> UpdateCustomerById(long id, CustomerRequest customerReq)
         {
             CustomerResponse updatedCustomer = await _customerService.UpdateCustomerById(id, customerReq);
 
             return Ok(updatedCustomer);
         }
 
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> DeleteCustomerById(int id)
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteCustomerById(long id)
         {
             bool deleted = await _customerService.DeleteCustomerById(id);
 

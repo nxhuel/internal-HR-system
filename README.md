@@ -158,3 +158,32 @@ En el proyecto `CustomersApi/` hay un archivo `CustomersApi.http`. Podés usarlo
 - Entity Framework Core 10 + SQL Server
 - Swashbuckle.AspNetCore (Swagger / OpenAPI)
 - Microsoft.AspNetCore.OpenApi
+
+## Arquitectura
+
+                 CLIENTE (Frontend / Postman / Swagger)
+                               │
+                    POST /api/customer
+                               │
+                               ▼
+                        CustomerController
+                               │
+                               ▼
+                        CustomerService
+                               │
+             ┌─────────────────┴─────────────────┐
+             │                                   │
+      Todo OK                           Ocurre un problema
+             │                                   │
+             ▼                                   ▼
+      Devuelve CustomerResponse      throw NotFoundException
+                                              │
+                                              ▼
+                               GlobalExceptionMiddleware
+                    ┌────────────────────┴────────────────────┐
+                    │                                         │
+              ILogger                               Response HTTP
+         (para desarrolladores)                 (para el cliente)
+                    │                                         │
+        "Customer 15 not found"                  404 Not Found
+        StackTrace completo                      JSON ProblemDetails

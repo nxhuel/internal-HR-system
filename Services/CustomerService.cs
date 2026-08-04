@@ -1,5 +1,4 @@
-﻿using Azure.Core;
-using CustomersApi.Data;
+﻿using CustomersApi.Data;
 using CustomersApi.DTOs;
 using CustomersApi.Entities;
 using CustomersApi.Exceptions;
@@ -11,10 +10,13 @@ namespace CustomersApi.Services
     public class CustomerService : ICustomerService
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<CustomerService> _logger;
 
-        public CustomerService(AppDbContext context)
+
+        public CustomerService(AppDbContext context, ILogger<CustomerService> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // bussiness logic
@@ -24,7 +26,7 @@ namespace CustomersApi.Services
         }
 
         // crud
-        public async Task<CustomerResponse> Createcustomer(CustomerRequest customerReq)
+        public async Task<CustomerResponse> CreateCustomer(CustomerRequest customerReq)
         {
             // bussiness logic
             if (!IsValidInstitutionalEmail(customerReq.Email))
@@ -35,6 +37,10 @@ namespace CustomersApi.Services
 
             // save customer
             Customer customer = CustomerMapper.ToEntity(customerReq);
+
+            _logger.LogInformation(
+                "Creating customer with email {Email}",
+                customerReq.Email);
 
             _context.Customers.Add(customer);
             await _context.SaveChangesAsync();
@@ -60,6 +66,13 @@ namespace CustomersApi.Services
 
         public async Task<CustomerResponse> UpdateCustomerById(long id, CustomerRequest customerReq)
         {
+            // bussiness logic
+            if (!IsValidInstitutionalEmail(customerReq.Email))
+            {
+                throw new BadRequestException(
+                    "Only email addresses from the @bue.edu.ar domain are allowed.");
+            }
+
             Customer? existingCustomer = await _context.Customers.FindAsync(id);
 
             if (existingCustomer is null) throw new NotFoundException($"Customer with id {id} was not found.");
