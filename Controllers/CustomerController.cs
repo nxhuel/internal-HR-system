@@ -28,11 +28,18 @@ namespace CustomersApi.Controllers
                 );
         }
 
-        [HttpGet]
-        public async Task<ActionResult<List<CustomerResponse>>> FindAllCustomers()
-        {
-            List<CustomerResponse> customers = await _customerService.GetAllCustomers();
+        //[HttpGet]
+        //public async Task<ActionResult<List<CustomerResponse>>> FindAllCustomers()
+        //{
+        //    List<CustomerResponse> customers = await _customerService.GetAllCustomers();
 
+        //    return Ok(customers);
+        //}
+
+        [HttpGet]
+        public async Task<ActionResult<PaginationResult<CustomerResponse>>> FindAllCustomers([FromQuery] int page, [FromQuery] int pageSize)
+        {
+            PaginationResult<CustomerResponse> customers = await _customerService.GetAllCustomers(page, pageSize);
             return Ok(customers);
         }
 
@@ -42,6 +49,26 @@ namespace CustomersApi.Controllers
             CustomerResponse customerFound = await _customerService.GetCustomerById(id);
 
             return Ok(customerFound);
+        }
+
+        //[HttpGet("search")]
+        //public async Task<ActionResult<List<CustomerResponse>>> SearchCustomers(
+        //    [FromQuery] string? firstName,
+        //    [FromQuery] string? lastName)
+        //{
+        //    List<CustomerResponse> customers = await _customerService.SearchCustomers(firstName, lastName);
+
+        //    return Ok(customers);
+        //}
+
+        [HttpGet("search")]
+        public async Task<ActionResult<PaginationResult<CustomerResponse>>> SearchCustomers(
+            [FromQuery] string? firstName,
+            [FromQuery] string? lastName,
+            [FromQuery] int page, [FromQuery] int pageSize)
+        {
+            PaginationResult<CustomerResponse> customers = await _customerService.SearchCustomers(firstName, lastName, page, pageSize);
+            return Ok(customers);
         }
 
         [HttpPut("{id:long}")]

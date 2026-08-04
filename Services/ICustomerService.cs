@@ -6,9 +6,15 @@ namespace CustomersApi.Services
     {
         Task<CustomerResponse> CreateCustomer(CustomerRequest customerReq);
 
-        Task<List<CustomerResponse>> GetAllCustomers();
+        // Task<List<CustomerResponse>> GetAllCustomers();
+
+        Task<PaginationResult<CustomerResponse>> GetAllCustomers(int page, int pageSize);
 
         Task<CustomerResponse> GetCustomerById(long id);
+
+        // Task<List<CustomerResponse>> SearchCustomers(string? firstName, string? lastName);
+
+        Task<PaginationResult<CustomerResponse>> SearchCustomers(string? firstName, string? lastName, int page, int pageSize);
 
         Task<CustomerResponse> UpdateCustomerById(long id, CustomerRequest customerReq);
 

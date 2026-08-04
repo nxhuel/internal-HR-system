@@ -6,10 +6,12 @@ namespace CustomersApi.Exceptions
     public class GlobalExceptionMiddleware
     {
         private readonly RequestDelegate _next;
+        private readonly ILogger<GlobalExceptionMiddleware> _logger;
 
-        public GlobalExceptionMiddleware(RequestDelegate next)
+        public GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
         {
             _next = next;
+            _logger = logger;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -24,7 +26,7 @@ namespace CustomersApi.Exceptions
             }
         }
 
-        private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
+        private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             var problem = new ProblemDetails();
 
@@ -47,6 +49,8 @@ namespace CustomersApi.Exceptions
                     break;
 
                 default:
+                    _logger.LogError(exception, "Unhandled exception: {Message}", exception.Message);
+
                     context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
                     problem.Status = StatusCodes.Status500InternalServerError;
